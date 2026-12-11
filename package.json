@@ -3,6 +3,10 @@
   "version": "0.1.0-alpha.0",
   "description": "Fluent translations for React: compiled at build time, typed from the source locale, formatted on the server",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fairgarden/localization.git"
+  },
   "publishConfig": {
     "access": "public"
   },
