@@ -1,0 +1,44 @@
+# Server components
+
+In a server component, a message formats on the server, in the page's
+locale, and becomes a plain string in the HTML. The section's messages stay
+on the server, and so does Fluent.
+
+## In a server component
+
+import { DemoGreeting } from './demos/greeting'
+
+<DemoGreeting.Title />
+
+React has no context on the server, so a server component learns the page's
+locale from the root layout's `[locale]` param, through `next/root-params`.
+The root layout must sit below `app/[locale]/`, as it does with
+[`@fairgarden/indicators`](https://github.com/fairgarden/indicators) and
+`segments: ['locale']`.
+
+<DemoGreeting />
+
+[See Demo](./demos/greeting/)
+
+## As a string
+
+For metadata, and anything else that takes a string, a server component
+awaits the message's `.text()`, which formats in the page's locale too. This
+site's title is its root section's `site-name`:
+
+```tsx
+// app/[locale]/layout.tsx
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: await Locale.SiteName.text() }
+}
+```
+
+A server action or a route handler has no page, so no root param: give it
+the locale, `.text(props, { locale })`. See [Messages](/guides/messages#as-a-string)
+for the render prop, which works here too.
+
+## Outside Next.js
+
+The server build reads the page's locale with `next/root-params`, which only
+Next.js has, so server components need Next.js. Client components need only
+React 19 and a bundler that loads `.ftl` files with the package's loader.

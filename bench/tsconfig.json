@@ -1,0 +1,14 @@
+{
+  // The benchmark runs as TypeScript in Node, which needs the .ts extensions.
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "declaration": false,
+    "declarationMap": false,
+    "sourceMap": false
+  },
+  "include": ["."],
+  "exclude": ["out"]
+}

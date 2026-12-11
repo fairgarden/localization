@@ -1,0 +1,58 @@
+# Translated pages
+
+Messages translate the strings an app shows. A page of prose, such as this
+site's home page, is translated whole: a page per language that has one, and
+the shared page for the others.
+
+## A folder per language
+
+[`@fairgarden/indicators`](https://github.com/fairgarden/indicators) serves
+a locale's own pages from a folder named after it, straight below the
+locale segment, when the locale is listed in `pagesTranslated`. Put the
+folders in a `(translated)` route group: it adds nothing to the URL, and
+keeps the translations apart from the app's routes.
+
+```
+app/[locale]/page.mdx                     the home page, in English, for every locale
+app/[locale]/(translated)/fr/page.mdx     the home page in French
+app/[locale]/(translated)/fr/layout.tsx   export default indicators.translated('fr')
+```
+
+The build prerenders the folder in every locale, since the layouts above it
+generate them all; the layout makes the copies in other locales, which
+nothing ever reaches, not-found pages rather than full renders.
+
+```ts
+// lib/indicators.ts
+export const indicators = createIndicators({
+  segments: ['locale'],
+  locales: ['en-US', 'fr'],
+  defaultLocale: 'en-US',
+  pagesTranslated: ['fr'],
+})
+```
+
+`/fr` is served the French page; `/fr/overview`, which has none, the shared
+one, with the site's own chrome in French. The translated page is still
+below the root layout's `[locale]`, so the page's locale is a root param
+there too: every message a server component shows on it follows it, and
+moving between translated and shared pages never reloads the document.
+
+The default locale is never listed: its pages are the shared ones, and its
+requests never look for a folder. A French page with a translation is found
+by the first routing pass; one without takes a second, in Next's `fallback`.
+`/fr/fr` redirects to `/fr`, and no other locale reaches the French folder.
+
+## Why not `app/fr/`
+
+`app/fr/overview/page.mdx` beside `app/[locale]/overview/page.mdx` routes
+too: Next prefers the static `fr` segment. But `app/fr/` needs a root layout
+of its own, which has no `[locale]` param, so a message in a server
+component there has no locale to format in, and the build fails ("No locale
+for this page"). Moving between the two trees also reloads the whole
+document, since their root layouts differ.
+
+## Mark what is not translated
+
+A French page that shows English text should say so, with `lang="en-US"`
+on the element that holds it, so that a screen reader reads it in English.

@@ -1,0 +1,60 @@
+# The CLI
+
+`fg-locale` reads the app's sections. Add it to the app's scripts:
+
+```json
+{
+  "scripts": {
+    "locales": "fg-locale types",
+    "locales:check": "fg-locale types --strict --check && fg-locale lint --strict"
+  }
+}
+```
+
+## fg-locale types
+
+Writes each section's `index.ts` and a `.ftl.d.ts` beside each `.ftl`, then
+reports what the translations lack: a warning for each message a locale has
+not translated yet. A message only a translation has is a warning too, since
+nothing shows it, unless another of its messages references it: a
+translator's helper, `{ funds-due-amount }`, is shown through that one. A
+variable only a translation uses, as French's
+`$gender`, is no problem: the types require it of every caller. Commit the
+files it writes (see [Generated files](/overview/sections#generated-files)).
+`next dev` with the plugin keeps them up to date as sections and locales
+come and go; run this after adding one anywhere else.
+
+Each `.ftl` must compile: a syntax error is an error, and so is a reference
+to a message, an attribute or a term the file does not have, which Fluent
+would show as `{-brnad}`. A reference resolves only within its own file.
+
+- `--strict` fails while any locale lacks a message the source has, or any
+  section lacks a locale the app has. Run it in CI: English can lead in
+  development, but nothing ships half translated.
+- `--check` writes nothing and fails if a generated file is out of date: run
+  it in CI, on the files the pull request commits.
+- `--source <tag>` names the source locale, `en-US` by default.
+
+## fg-locale lint
+
+Reads the app with its own TypeScript, finds every message's uses and the
+pages that load them, and reports:
+
+- messages nothing uses;
+- messages used outside their section, whose chunk then loads on pages that
+  never show them;
+- messages a narrower section that exists could hold;
+- groups of messages worth a section of their own: at least `--min-split`
+  bytes of the source locale's FTL (2048 by default), so a lint never asks
+  for a new file per locale for one short message.
+
+A message another message references is used wherever that one is, and
+messages that reference one another move together: a reference resolves
+only within its own file. A term belongs to its file, so a suggestion to
+move a message that uses one says to copy the term along.
+
+`LocaleBilling.FundsDue` uses one message, as does destructuring it,
+`const { FundsDue } = LocaleBilling`. Any other use of a section, as passing
+it to a function, counts as using all its messages in that file.
+
+`--strict` fails on anything it reports.

@@ -1,0 +1,34 @@
+# How it renders
+
+The same `_locales/index.ts` is imported by server components and client
+components, and `@fairgarden/localization/locale` gives each its own
+`createLocale`, through the package's `react-server` export condition.
+
+## In a server component
+
+React has no context on the server, so a message reads the page's locale
+from the root layout's `[locale]` param, with `next/root-params`, formats on
+the server, and hands its string to `LocaleText`, a client component of a few
+lines. Below a provider for the page's locale, which is nearly everywhere,
+`LocaleText` renders the string as it is: the browser gets the text, and
+neither the section's messages nor Fluent.
+
+## In a client component
+
+A message reads the locale from the nearest provider and formats from the
+section's messages, which came in the component's chunk. Everything is
+synchronous: it renders on the server and hydrates without fetching or
+suspending.
+
+## Below a provider for another locale
+
+Client components follow it. Server strings cannot see it, so `LocaleText`
+formats them again: the section's own provider sends that section's messages
+in the other locale with the page, and Fluent loads then, for that part of
+the page only. See [Switching a section's locale](/guides/switching-locales).
+
+## Each message's AST
+
+The loader compiles each `.ftl` file to the runtime AST Fluent formats from,
+one JSON string per message. A page parses only the messages it formats, the
+first time it does.

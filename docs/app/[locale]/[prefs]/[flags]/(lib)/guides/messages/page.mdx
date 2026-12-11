@@ -1,0 +1,95 @@
+# Messages
+
+Each message of a section is a component, `<LocaleGuides.Harvest />` for
+`harvest`, and each attribute a component on it,
+`<LocaleGuides.SeedPacket.Title />`. A message's variables are its props, and
+where a string is needed rather than an element, a message gives one too.
+
+## Variables, terms and attributes
+
+import { DemoVariables } from './demos/variables'
+
+<DemoVariables.Title />
+
+The types come from the source locale, `en-US.ftl`. A variable takes its type
+from its comment when the comment documents it, in Fluent's convention,
+`$kilograms (Number) - The harvest's weight`, and otherwise from how the
+message uses it: `NUMBER()` makes a number, `DATETIME()` a date, plural keys
+a number, and other select keys a string with those keys suggested. A plain
+`{ $x }` takes anything Fluent formats: a string, a number, a date, or a
+number or date with its own options, as a currency, so a file a translator
+wrote without comments still takes `{ value: 5, currency: 'EUR' }`. Every
+variable is required: Fluent prints a missing one as `{$name}`.
+
+<DemoVariables />
+
+[See Demo](./demos/variables/)
+
+## As a string
+
+An attribute is usually for an attribute: a `title`, a `placeholder`, an
+`aria-label`. Given a function as its children, any message renders what the
+function makes of its string, in a server component or a client one:
+
+```tsx
+<LocaleGuides.SeedPacket.Title>
+  {(title) => <abbr title={title}><LocaleGuides.SeedPacket /></abbr>}
+</LocaleGuides.SeedPacket.Title>
+```
+
+Where there is no element to render, ask for the string itself:
+
+- In a server component, `await LocaleBilling.Title.text()` formats in the
+  page's locale. It works in `generateMetadata`, and given a locale,
+  `.text(props, { locale })`, in a server action or a route handler, which
+  have no page. A message without variables takes none, so its options come
+  second all the same: `.text(undefined, { locale })`.
+- In a client component, `useText(LocaleBilling.Title)` formats in the locale
+  of the provider above, as the component would.
+
+```tsx
+export async function generateMetadata() {
+  return { title: await Locale.SiteName.text() }
+}
+```
+
+A render prop in a server component runs on the server, so what it makes
+stays in the page's locale even below a provider that
+[switches its section](/guides/switching-locales). The message as a component
+follows the switch.
+
+## A variable only one language needs
+
+import { DemoGender } from './demos/gender'
+
+<DemoGender.Title />
+
+A translation can take a variable its source does not. English says who
+signed in without a gender; French agrees the participle, so its message
+selects on `$gender`. Whichever locale renders, the caller passes the same
+props, so the message takes every variable any of its locales uses, and all
+of them are required: `<LocaleGuides.SignedIn name="Camille" gender="female" />`.
+Hovering `gender` says that only `fr` uses it. When a translator adds a
+variable, every call that lacks it becomes a type error.
+
+<DemoGender />
+
+[See Demo](./demos/gender/)
+
+## Names
+
+`funds-due` is `FundsDue` and `aria-label` is `AriaLabel`. Two ids that would
+make the same component, `funds-due` and `funds_due`, are a compile error, as
+are variables named `$key` or `$ref`, which React keeps for itself, and
+`$children`, the render prop.
+
+A term, `-brand`, is not a component: the messages that use it are. A
+reference to a message, an attribute or a term the file does not have is a
+compile error: a reference resolves only within its own file.
+
+## A message not translated yet
+
+A message a translation lacks shows in the source locale, so English can
+lead while translations catch up. In development, the console says which.
+`fg-locale types --strict` fails until every locale has every message: run it
+in CI.

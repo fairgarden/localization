@@ -1,0 +1,30 @@
+# Switching a section's locale
+
+A provider inside the page switches the part of it below to another locale.
+
+## A section in French
+
+import { DemoFrenchSection } from './demos/french-section'
+
+<DemoFrenchSection.Title />
+
+Client components follow any provider. A server component cannot read one,
+so a message in a server component formats in the page's locale and hands
+its string to a small client component: it shows the string as it is, and
+formats it again only below a provider that switched its section. That
+provider is the section's own, `LocaleGuidesProvider` for `LocaleGuides`,
+which sends the section's messages in the other locale with the page.
+
+<DemoFrenchSection />
+
+[See Demo](./demos/french-section/)
+
+Wrap the switched part in an element with its own `lang`, as the demo's
+`<section lang="fr">`, so assistive technology reads it in French.
+
+## What does not switch
+
+A server component's strings that are not elements stay in the page's
+locale: `.text()` reads the page's locale, and a render prop runs on the
+server. A section without a file for the provider's locale shows its
+source's messages there.

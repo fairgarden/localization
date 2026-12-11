@@ -1,0 +1,76 @@
+# Getting started
+
+Three steps: the plugin, a `_locales/` folder, and the provider in the root
+layout.
+
+## The plugin
+
+```ts
+// next.config.ts
+import { withLocalization } from '@fairgarden/localization/next'
+
+export default withLocalization(nextConfig)
+```
+
+It teaches Next.js `.ftl` files, with Turbopack and with webpack. As Next
+starts it writes every `_locales/` folder's generated files, and as you edit
+a `.ftl` file its types follow.
+
+## A section
+
+Put the app's messages in `app/[locale]/_locales/`, one `.ftl` file per
+locale, the source locale first to be written:
+
+```
+app/[locale]/
+  _locales/
+    en-US.ftl
+    fr.ftl
+  layout.tsx
+  page.tsx
+```
+
+The plugin, or `fg-locale types`, writes an `index.ts` beside them, which
+exports the section's messages as `Locale` and its provider as
+`LocaleProvider`, and a `.ftl.d.ts` beside each file, which types them. Both
+are generated: leave them out of version control, or commit them and check
+them with `fg-locale types --check`.
+
+## The root layout
+
+The root layout sits below `[locale]`, so a server component can read the
+page's locale. `LocaleProvider.Html` is the page's `<html>`, with its `lang`
+and `dir`:
+
+```tsx
+// app/[locale]/layout.tsx
+import { LocaleProvider } from './_locales'
+
+export default async function Layout({ children, params }: LayoutProps<'/[locale]'>) {
+  const { locale } = await params
+  return (
+    <LocaleProvider.Html locale={locale}>
+      <body>{children}</body>
+    </LocaleProvider.Html>
+  )
+}
+```
+
+With [`@fairgarden/indicators`](https://github.com/fairgarden/indicators),
+`segments: ['locale']` gives an app this layout, and keeps the default
+locale out of its URLs, as this site does.
+
+## A message
+
+```tsx
+// app/[locale]/page.tsx
+import { Locale } from './_locales'
+
+export default function Page() {
+  return (
+    <h1>
+      <Locale.Greeting name="Dana" />
+    </h1>
+  )
+}
+```

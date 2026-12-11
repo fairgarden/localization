@@ -1,0 +1,54 @@
+# Sections
+
+A section is a `_locales/` folder: the messages of the part of the app around
+it. Its index imports every locale's file, so the section's messages are in
+the JavaScript of whatever imports it, and nowhere else.
+
+## Where messages go
+
+```
+app/[locale]/
+  _locales/            Locale: the messages every page shows
+  billing/
+    _locales/          LocaleBilling: billing's
+    invoices/page.tsx
+```
+
+The export takes its name from the route: `billing/` is `LocaleBilling`;
+dynamic segments and route groups are left out. Each section is typed on its
+own, so `LocaleBilling.` completes to billing's messages only.
+
+## What a section costs
+
+Server components send none of it: a message formats on the server. A
+client component's chunk carries the section in every locale, about 1.6 KB
+brotli per 170 strings per locale, so keep a message in the narrowest
+section that holds all its uses.
+
+A new section is also one more `.ftl` per locale to keep. `fg-locale lint`
+weighs the two: it always suggests moving a message into a narrower section
+that exists, and suggests a new one only for enough messages to matter
+(2 KB of the source locale's FTL by default, `--min-split`).
+
+## Every section in every locale
+
+Each section has a file per locale the app has. A section without one shows
+its messages in the source locale there, with the source's plural rules, and
+says so once in the development console. `fg-locale types --strict` fails
+until it has one.
+
+## Generated files
+
+`fg-locale types`, and the Next.js plugin as `next dev` and `next build`
+start, write each section's `index.ts` and a `.ftl.d.ts` beside each `.ftl`.
+Commit them: a fresh clone then type-checks before anything has run, and a
+pull request shows when a message's props change, as when a translation
+starts to take `$gender`. In CI, `fg-locale types --check` fails if one is
+out of date. When two branches both change them, regenerate them rather than
+merge them by hand.
+
+While `next dev` runs, the plugin writes them again as the app changes: a
+new `_locales/` folder, a new locale's `.ftl` or a new `localization.ts`
+shows up in the indexes at once, and a file's types follow its edits.
+Anywhere else, as with a dev server started without the plugin, run
+`fg-locale types` after adding one.

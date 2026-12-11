@@ -1,0 +1,84 @@
+{
+  "name": "@fairgarden/localization",
+  "version": "0.1.0-alpha.0",
+  "description": "Fluent translations for React: compiled at build time, typed from the source locale, formatted on the server",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "packageManager": "pnpm@12.6.0+sha512.3ef68f951cb111ac204b4a5a16f0b2ddf0da56a96e0413e81d855d9f0b55ef926714709028e1cd00c405c2c5fb7b9e8ec4dc46777c805d0373c2f2ff00fd20ec",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./locale": {
+      "types": "./dist/locale.d.ts",
+      "react-server": "./dist/locale.server.js",
+      "default": "./dist/locale.js"
+    },
+    "./next": {
+      "types": "./dist/next.d.ts",
+      "default": "./dist/next.js"
+    },
+    "./loader": "./loader.cjs",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "fg-locale": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "loader.cjs"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch --preserveWatchOutput",
+    "lint": "eslint",
+    "test": "tsc && node --test test/*.test.js",
+    "bench": "node bench/node.ts",
+    "bench:browser": "node bench/browser.ts",
+    "bench:bundle": "node bench/bundle.ts",
+    "bench:compile": "node bench/compile.ts",
+    "bench:intl": "node bench/intl.ts",
+    "bench:strings": "node bench/strings.ts",
+    "dist": "fg-dist",
+    "canary": "fg-dist canary",
+    "next-version": "fg-dist next-version",
+    "release:check": "fg-dist release --check",
+    "changelog": "fg-dist changelog"
+  },
+  "dependencies": {
+    "@fluent/bundle": "^0.19.1",
+    "@fluent/syntax": "^0.19.0"
+  },
+  "peerDependencies": {
+    "next": ">=16.5",
+    "react": ">=19",
+    "react-dom": ">=19"
+  },
+  "peerDependenciesMeta": {
+    "next": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@fairgarden/distribution": "^0.1.0-alpha.7",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@typescript-eslint/eslint-plugin": "^8.74.0",
+    "@typescript-eslint/parser": "^8.74.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.16.0",
+    "next": "^16.5.0",
+    "playwright": "1.65.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^6.0.3"
+  }
+}

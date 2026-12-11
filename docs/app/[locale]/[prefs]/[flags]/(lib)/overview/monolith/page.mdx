@@ -1,0 +1,32 @@
+# In a monolith
+
+An app that uses this library can be mounted in a
+[`@fairgarden/monolith`](https://github.com/fairgarden/monolith) with nothing
+more to set up.
+
+## What comes along
+
+- The `.ftl` rule. A monolith refuses an app's config it cannot merge, but
+  `withLocalization` lists itself on the config it returns, so the monolith
+  applies it to its own config once, for every app that uses it, instead.
+  Apps that use it with different options, as another `source`, are refused:
+  one rule serves them all.
+- The generated files. The monolith tells an app's config which folder the
+  app is in, so each app's `index.ts` and `.ftl.d.ts` files are written in
+  its own `app/`, as they are when it runs alone: the committed files are the
+  same either way.
+- The app's [`localization.ts`](/overview/configuration), which each section
+  imports from its own app.
+
+## The locale on the server
+
+A server component reads the page's locale from its root layout's
+`[locale]` param. The monolith keeps no layout above the apps' own, so each
+app's root layout is still a root layout, and its params still root params,
+mounted under `/members/` or anywhere else.
+
+## Sections side by side
+
+A page belongs to one app, under that app's root layout, so two apps'
+sections never share a page: a section's key need only be unique within its
+app.

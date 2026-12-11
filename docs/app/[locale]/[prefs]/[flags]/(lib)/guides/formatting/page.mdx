@@ -1,0 +1,101 @@
+# Numbers and dates
+
+`NUMBER()` and `DATETIME()` format a message's variables with `Intl`, in the
+locale of the provider above them: a decimal comma in French, the day before
+the month, and each language's names for days and months.
+
+## A weight, a price and a time, in each locale
+
+import { DemoInputs } from './demos/inputs'
+
+<DemoInputs.Title />
+
+Type a weight or a price, or pick a currency or a time zone: both locales
+format them as you do, in the browser, from the messages that came with the
+component.
+
+<DemoInputs />
+
+[See Demo](./demos/inputs/)
+
+## What a message may set, and what the code does
+
+A translation sets how a number or a date reads, `maximumFractionDigits` or
+`dateStyle`, but not what it is: Fluent ignores a currency, `style:
+"currency"`, and a time zone, `timeZone`, written in a message. Those are the
+code's to choose, so a variable may come with them.
+
+## Currencies
+
+A number may be a plain object with its value and any `Intl.NumberFormat`
+options: a currency, which implies `style: "currency"`, a unit, a percent.
+The translation's own `NUMBER()` options apply on top of them.
+
+```tsx
+<LocaleGuides.SeedPrice price={{ value: 4.5, currency: 'EUR' }} />
+```
+
+The types take a number or such an object wherever a message formats a
+number. Being a plain object, it crosses from a server component to the
+client as it is.
+
+## Time zones
+
+A date is formatted in a time zone, and its day is the day there: the same
+instant is a Thursday in New York and a Friday in Tokyo. Without one, `Intl`
+uses the runtime's: a server component shows the server's zone, and a client
+component renders the server's into the HTML and the browser's as it
+hydrates, a mismatch for any real time. In development, the console says so.
+
+So the zone comes from the request, where the server can read it, and the
+app says how in its [`localization.ts`](/overview/configuration). This site
+takes the reader's choice, a preference cookie, else where the request
+comes from, the `x-vercel-ip-timezone` header Vercel sets from the IP
+address. [`@fairgarden/indicators`](https://github.com/fairgarden/indicators)
+turns both into the path, so they are root params and every page stays
+prerendered:
+
+```ts
+// localization.ts
+export default {
+  async timeZone(request) {
+    const prefs = indicators.prefs.decode(await request.param('prefs'))
+    const flags = indicators.flags.decode(await request.param('flags'))
+    return TIME_ZONES[prefs?.tz ?? flags?.tz ?? 'utc']
+  },
+} satisfies LocalizationConfig
+```
+
+Server components' messages format in it, and the root provider hands it to
+the client components below, so the server's render and the browser's are
+the same: the first paint is right, and nothing shifts or flashes as the
+page hydrates.
+
+The reader's choice comes first. Where the request comes from is a guess,
+wrong behind a VPN or away from home, but a fair one to render by as long as
+the time says which zone it is in: this site's `planted-at` writes it out,
+`timeZoneName: "short"`, so a wrong guess shows, and the picker below
+corrects it for good.
+
+## The time zone, from the request
+
+import { DemoRequestZone } from './demos/request-zone'
+
+<DemoRequestZone.Title />
+
+Pick a zone: the cookie is set, the page renders again in the path for it,
+and both components follow. Pick nothing, and on Vercel the zone is the one
+your IP address is in; here, UTC.
+
+<DemoRequestZone />
+
+[See Demo](./demos/request-zone/)
+
+## A zone of its own
+
+A provider may name a zone for the client components below it, as the
+first demo's does, and a single date may name its own, which wins:
+
+```tsx
+<LocaleGuides.PlantedAt at={{ value: planted, timeZone: 'Asia/Tokyo' }} />
+```

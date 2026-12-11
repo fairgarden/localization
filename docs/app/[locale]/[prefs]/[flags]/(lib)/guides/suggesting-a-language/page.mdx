@@ -1,0 +1,92 @@
+# Suggesting a language
+
+A browser's `Accept-Language` is a hint, not a choice. At the site root, where
+nobody has picked a locale yet, the proxy goes by it. Anywhere else the
+address already names a locale, perhaps a link someone shared, so the page
+stays as it is and offers the browser's language in a banner. Taking the
+offer, or turning it down, is a choice, kept in a cookie, and a choice can be
+followed on every page.
+
+## The banner
+
+import { DemoBanner } from './demos/banner'
+
+<DemoBanner.Title />
+
+This site shows it at the top of a page in another locale than the
+browser's first language, written in that language, until the reader
+chooses. The demo shows it for this page's other locale, as a browser in
+that language sees it. Its buttons are real.
+
+<DemoBanner />
+
+[See Demo](./demos/banner/)
+
+## What the server knows
+
+With [`@fairgarden/indicators`](https://github.com/fairgarden/indicators),
+both go into the path, so the banner renders on the server, as part of a
+prerendered page. It is there in the first paint: no banner slides in once
+scripts have read `navigator.languages`, nothing below it moves, and
+hydration has nothing to correct.
+
+```ts
+// lib/indicators.ts
+prefs: {
+  // The reader's choice, from the cookie indicators keeps it in.
+  chosen: { cookie: 'locale', values: ['en-US', 'fr'], prerender: false },
+},
+flags: {
+  // The browser's first language, of those the site has.
+  lang: {
+    header: 'accept-language',
+    values: { 'en-US': 'en(?:-[A-Za-z0-9]+)*(?:[,;].*)?', fr: 'fr(?:-[A-Za-z0-9]+)*(?:[,;].*)?' },
+  },
+},
+```
+
+The root layout offers the browser's language on a page in another, unless
+the reader has chosen:
+
+```tsx
+const offer = prefs.chosen === undefined && flags.lang !== undefined && flags.lang !== locale ? flags.lang : undefined
+// …
+{offer && <LanguageBanner suggested={offer} />}
+```
+
+## In the language it offers
+
+The banner's messages are the root section's, and it renders them below a
+provider for the locale it offers, so a French browser on an English page
+reads it in French. Each locale's file holds its own banner: `en-US.ftl`'s is
+for an English browser on a French page.
+
+```tsx
+<LocaleProvider locale={suggested}>
+  <Alert title={<Locale.LanguageBannerTitle />} statusLabel={useText(Locale.LanguageBannerStatus)}>
+    <Locale.LanguageBannerMessage />
+  </Alert>
+</LocaleProvider>
+```
+
+## A choice, followed
+
+Switching follows a `Link` into the other locale, which writes indicators'
+locale cookie; staying writes the page's own locale to it. Either way the
+banner has nothing more to offer.
+
+A choice outranks the browser's language, whatever that is. Someone showing
+a page to a friend who does not read their language picks the friend's;
+someone who reads a second language may want a page in it. The browser
+cannot know either, so once there is a choice, the site goes by it.
+
+With `followLocaleCookie: true`, indicators follows the cookie on every page,
+not only at the root: a page the reader arrives at from outside the site, in
+another locale than the one chosen, redirects to the chosen one's. A link
+shared in English opens in French for someone who chose French, and so does
+a bookmark or an address typed in.
+
+A link on the site goes where it points. The switcher and the banner write
+the cookie as they are followed, but a link opened in a new tab, followed
+before the page hydrated or without scripts does not, so a page load the
+site's own pages started is never redirected: the reader can always switch.

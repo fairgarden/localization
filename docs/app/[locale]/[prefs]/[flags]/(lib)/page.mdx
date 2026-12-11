@@ -1,0 +1,44 @@
+# @fairgarden/localization
+
+Fluent translations for React, built for Next.js. Messages are compiled at
+build time, typed from the source locale, and formatted on the server
+whenever a server component shows them. Client components work in any
+React 19 app.
+
+```ftl
+# app/[locale]/billing/_locales/en-US.ftl
+# Variables:
+#   $total (Number) - The amount due, before tax.
+#   $tax (Number) - The tax on it.
+funds-due = You owe { $total } plus { $tax } tax.
+```
+
+```tsx
+import { LocaleBilling } from './_locales'
+
+export default function Page() {
+  // The code picks the currency; the translation, how the number reads.
+  return <LocaleBilling.FundsDue total={{ value: 56.78, currency: 'EUR' }} tax={{ value: 3.45, currency: 'EUR' }} />
+}
+```
+
+Each message is a component, and its variables are its props: a missing one
+is a type error, and hovering the component shows the message's FTL and its
+comment.
+
+- Messages live beside the routes that use them, in `_locales/` folders, and
+  load with those routes only.
+- In a server component a message formats on the server: no messages and no
+  Fluent reach the browser.
+- In a client component the section's messages come in its chunk, so the
+  string is in the server HTML and hydrates without waiting.
+- `fg-locale types --strict` fails CI while a translation lacks a message, and
+  `fg-locale lint` finds messages kept wider than the pages that use them.
+
+This site runs the library it documents, in English and in French: its own
+chrome is translated, the demos are the real thing, and this page is itself
+translated, in `app/[locale]/(translated)/fr/`, while the rest of the
+documentation falls back to English. See [Translated pages](/overview/translated-pages).
+
+- [Overview](/overview) — setting it up, sections, how it renders, the CLI, and what it costs
+- [Guides](/guides) — messages, server and client components, and a section in another locale

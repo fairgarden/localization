@@ -1,0 +1,42 @@
+/*
+ * The banner offering the page in the browser's language, above the site.
+ */
+.language-banner {
+  padding: var(--size-px-3) var(--size-px-4);
+  border-block-end: var(--border-size-1) solid var(--role-rule);
+}
+.language-banner-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-px-3);
+}
+
+/*
+ * The demos' own widgets. The page, its type and its colors are the design
+ * system's; these rules are only for what the demos show working.
+ */
+.demo-panel {
+  display: grid;
+  gap: var(--size-px-2);
+}
+.demo-panel p {
+  margin: 0;
+}
+.demo-switched {
+  border-inline-start: var(--border-size-2) solid var(--role-rule);
+  padding-inline-start: var(--size-px-3);
+  display: grid;
+  gap: var(--size-px-2);
+}
+.demo-explorer fieldset {
+  border: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-px-3);
+}
+.demo-explorer legend {
+  margin-block-end: var(--size-px-1);
+}

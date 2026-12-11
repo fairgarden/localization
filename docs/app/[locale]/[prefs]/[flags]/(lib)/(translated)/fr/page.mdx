@@ -1,0 +1,42 @@
+# @fairgarden/localization
+
+Les traductions Fluent pour React, pensées pour Next.js. Les messages sont
+compilés à la construction, typés d'après la langue source, et mis en forme
+sur le serveur dès qu'un composant serveur les affiche. Les composants
+client fonctionnent dans toute app React 19.
+
+```ftl
+# app/[locale]/billing/_locales/fr.ftl
+funds-due = Vous devez { $total } plus { $tax } de taxe.
+```
+
+```tsx
+import { LocaleBilling } from './_locales'
+
+export default function Page() {
+  // Le code choisit la devise ; la traduction, l'écriture du nombre.
+  return <LocaleBilling.FundsDue total={{ value: 56.78, currency: 'EUR' }} tax={{ value: 3.45, currency: 'EUR' }} />
+}
+```
+
+Chaque message est un composant, et ses variables sont ses props : en
+oublier une est une erreur de type, et survoler le composant montre le FTL
+du message et son commentaire.
+
+- Les messages vivent à côté des routes qui s'en servent, dans des dossiers
+  `_locales/`, et ne se chargent qu'avec elles.
+- Dans un composant serveur, un message est mis en forme sur le serveur :
+  ni les messages ni Fluent n'arrivent au navigateur.
+- Dans un composant client, les messages de la section viennent avec son
+  code : la chaîne est dans le HTML du serveur, et l'hydratation n'attend
+  rien.
+- `fg-locale types --strict` fait échouer la CI tant qu'une traduction
+  manque, et `fg-locale lint` repère les messages rangés plus haut que les
+  pages qui s'en servent.
+
+Ce site fait tourner la bibliothèque qu'il documente, en anglais et en
+français. Cette page est traduite ; le reste de la documentation, écrit
+pour les développeurs, s'affiche en anglais.
+
+- [Overview](/overview) — la mise en place, les sections, le rendu, la CLI et ce que cela coûte
+- [Guides](/guides) — les messages, les composants serveur et client, et une section dans une autre langue

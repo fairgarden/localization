@@ -1,0 +1,22 @@
+# Performance
+
+Measured on fluent.js's own perf files (Firefox's strings), in Node 22,
+Chromium 159 and Firefox 159, before this library existed: what made it
+compile at build time.
+
+## Parsing at build time
+
+Loading a file's compiled JSON is 3 to 9 times faster than parsing its FTL
+the first time a page does: 0.1 to 0.3 ms against 0.3 to 2 ms per file.
+Once the engine has warmed up, both take under 0.2 ms.
+
+The browser also never needs Fluent's parser, about 1.4 KB brotli of
+JavaScript, and compressed, compiled messages weigh about what their FTL
+does.
+
+## Formatting
+
+A message formats in well under a microsecond once warm. The first string of
+a page that shows a number or a date costs more, about 7 ms in Chromium and
+Node, but that is the engine setting up `Intl`, which any number formatting
+pays once. A server component's string costs the browser none of it.

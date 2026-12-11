@@ -1,0 +1,55 @@
+# The app's options
+
+An app's options for every section live in `localization.ts`, beside its
+`app/` folder: at the project's root, or in `src/` with `src/app/`. When it
+is there, each section's generated `index.ts` imports it and passes it to
+`createLocale`.
+
+```ts
+// localization.ts
+import type { LocalizationConfig } from '@fairgarden/localization'
+
+export default {
+  timeZone: async (request) => (await request.cookie('tz')) ?? 'UTC',
+} satisfies LocalizationConfig
+```
+
+## What it sets
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `timeZone` | the runtime's | the zone dates format in, unless a value names its own: a zone, or a function of the page's request that finds one |
+| `param` | `locale` | the root layout's param that holds the locale |
+| `locale` | — | a function of the page's request that finds the locale, in place of `param` |
+| `useIsolating` | `true` | Fluent's bidi isolation marks around placeables |
+
+## Reading the request
+
+A function here gets the page's request, and runs on the server only: in
+server components' messages, and once in the root provider, which hands
+what it found to the client components below. So both sides use the same
+answer, and the server's render and the browser's agree.
+
+- `request.param(name)` reads a root param. It keeps the page prerendered:
+  with [`@fairgarden/indicators`](https://github.com/fairgarden/indicators),
+  a preference's cookie and a flag's header are root params, `prefs` and
+  `flags`, and its `decode` reads them.
+- `request.cookie(name)` and `request.header(name)` read the request
+  itself, and render the page for each request.
+
+See [Time zones](/guides/formatting#time-zones) for this site's, from a
+preference or from where the request comes from.
+
+## Imported everywhere
+
+Every section imports the file, client components' sections included, so
+it must import nothing server-only, as `next/headers`: read the request
+through what the functions are given. A server action or a route handler
+has no page, so `.text()` there takes its locale and its zone as options,
+`.text(props, { locale, timeZone })`.
+
+## Without the file
+
+Each section's `index.ts` passes only its own options, and dates format in
+the runtime's time zone. `fg-locale types` and the Next.js plugin notice the
+file when they next write the indexes.

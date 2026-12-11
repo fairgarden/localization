@@ -1,0 +1,56 @@
+# Client components
+
+In a client component, a message reads the locale from the nearest
+provider. The section's locales are imported with it, so they come in the
+component's chunk: the string renders on the server, and the browser
+hydrates it without fetching anything.
+
+## In a client component
+
+import { DemoSeedCounter } from './demos/seed-counter'
+
+<DemoSeedCounter.Title />
+
+The counter's string is in the server HTML, in the page's locale, and formats
+again in the browser as the count changes, with the right plural. So does
+its button's `title`.
+
+<DemoSeedCounter />
+
+[See Demo](./demos/seed-counter/)
+
+## As a string
+
+`useText` gives a message as a string, in the locale of the provider above,
+for what takes no element: the counter's button takes its `title` from
+`plant-seed`'s attribute.
+
+```tsx
+const title = useText(LocaleGuides.PlantSeed.Title, { count })
+return <Button title={title}>…</Button>
+```
+
+It follows the provider as a message component does, so it is for client
+components only: a server component awaits `.text()` instead.
+
+## Plurals, gender and a language, live
+
+import { DemoExplorer } from './demos/explorer'
+
+<DemoExplorer.Title />
+
+A client provider's locale can be state. The controls below speak the
+page's language; what they change renders in the language you choose, and
+formats again on every change, with the right plural and the right
+agreement.
+
+<DemoExplorer />
+
+[See Demo](./demos/explorer/)
+
+## What it costs
+
+The chunk carries the section's messages in every locale the app has: about
+1.6 KB brotli per 170 strings per locale. Keep sections narrow, so a page
+loads only the messages it shows; [`fg-locale lint`](/overview/cli) says
+where they are not.
