@@ -95,6 +95,20 @@ test('imports localization.ts by the app’s own name where its tsconfig maps it
   )
   await generate()
   assert.match(index(), /^import config from '@acme\/app\/localization'$/m)
+  // A mapping that isn't there, or isn't to the root, would resolve nowhere.
+  for (const compilerOptions of [
+    '{ /* "@acme/app/*": ["./*"] */ "paths": { "@/*": ["./*"] } }',
+    '{\n  "paths": {\n    // "@acme/app/*": ["./*"],\n    "@/*": ["./*"]\n  }\n}',
+    '{ "baseUrl": "src", "paths": { "@acme/app/*": ["./*"] } }',
+    '{ "paths": { "@acme/app/*": ["./lib/*"] } }',
+  ]) {
+    writeFileSync(`${app}tsconfig.json`, `{ "compilerOptions": ${compilerOptions} }\n`)
+    await generate()
+    assert.match(index(), /^import config from '\.\.\/\.\.\/\.\.\/\.\.\/localization'$/m, compilerOptions)
+  }
+  writeFileSync(`${app}tsconfig.json`, '{ "compilerOptions": { "baseUrl": "src", "paths": { "@acme/app/*": ["../*"] } } }\n')
+  await generate()
+  assert.match(index(), /^import config from '@acme\/app\/localization'$/m)
 })
 
 /** Wait for a file, as a watcher writes it. */

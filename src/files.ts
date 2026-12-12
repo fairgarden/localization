@@ -120,6 +120,25 @@ export const findConfig = (appDir: string): string | undefined =>
 const importPath = (from: string, file: string) =>
   path.relative(from, file).split(path.sep).join('/').replace(/\.(tsx?|m?js)$/, '')
 
+/** A comment, or a comma before a closing bracket, after any string, so one inside a string is left alone. */
+const COMMENT = /("(?:\\.|[^"\\])*")|\/\/.*|\/\*[^]*?\*\//g
+const TRAILING_COMMA = /("(?:\\.|[^"\\])*")|,(?=\s*[}\]])/g
+
+interface Tsconfig {
+  compilerOptions?: { baseUrl?: unknown; paths?: Record<string, unknown> }
+}
+
+/** A tsconfig.json, which may have comments and trailing commas; nothing from one that can't be read. */
+const readTsconfig = (file: string): Tsconfig => {
+  const keepStrings = (_: string, string?: string) => string ?? ''
+  const json = readFileSync(file, 'utf8').replace(COMMENT, keepStrings).replace(TRAILING_COMMA, keepStrings)
+  try {
+    return (JSON.parse(json) as Tsconfig | null) ?? {}
+  } catch {
+    return {}
+  }
+}
+
 /**
  * The app's root and its own name, where its tsconfig maps that name to the
  * root, `"@acme/app/*": ["./*"]`, as an app that mounts in a monolith does.
@@ -135,10 +154,13 @@ const ownName = (from: string): { root: string; name: string } | undefined => {
   if (!existsSync(tsconfig)) return undefined
   const { name } = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8')) as { name?: unknown }
   if (typeof name !== 'string') return undefined
-  // Matched rather than parsed: a tsconfig may have comments and trailing commas.
-  const own = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  const mapped = new RegExp(`"${own}/\\*"\\s*:\\s*\\[\\s*"\\./\\*"\\s*,?\\s*\\]`)
-  return mapped.test(readFileSync(tsconfig, 'utf8')) ? { root, name } : undefined
+  const { baseUrl, paths } = readTsconfig(tsconfig).compilerOptions ?? {}
+  const mapped = paths?.[`${name}/*`]
+  const target: unknown = Array.isArray(mapped) ? mapped[0] : undefined
+  if (typeof target !== 'string' || !target.endsWith('/*')) return undefined
+  // Paths are relative to `baseUrl`, where there is one, so `./*` may not be the root.
+  const folder = path.resolve(root, typeof baseUrl === 'string' ? baseUrl : '.', target.slice(0, -1))
+  return folder === path.resolve(root) ? { root, name } : undefined
 }
 
 /**
