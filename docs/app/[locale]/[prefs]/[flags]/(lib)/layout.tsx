@@ -3,16 +3,17 @@
 import { useRouter } from 'next/navigation'
 import type { Sitemap } from '@fairgarden/docs/createSitemap/types'
 import { CodeProviderLazy } from '@fairgarden/docs/CodeProvider'
-import { ToastProvider } from '@fairgarden/design/feedback/toast'
 import { NavigationBar, NavigationBarUtility } from '@fairgarden/design/navigation/navigation-bar'
 import { SidebarNav } from '@fairgarden/design/navigation/sidebar-nav'
 import { SearchDialog } from '@fairgarden/design/overlays/search-dialog'
 import { DocsLayout, DocsLayoutDrawer } from '@fairgarden/design/page/docs-layout'
 import { toSidebarItems } from '@fairgarden/design/utils/docs/toSidebarItems'
+import { useText } from '@fairgarden/localization/locale'
 import { sitemap } from '@/app/sitemap'
 import { indicators } from '@/lib/indicators'
 import { Link, useHref } from '@/lib/link'
 import { usePagePath } from '@/lib/page-path'
+import { DocsWords } from '@/components/DocsWords'
 import { LocaleSwitcher } from '@/components/LocaleSwitcher'
 import { Locale } from '@/app/[locale]/[prefs]/[flags]/_locales'
 
@@ -55,11 +56,11 @@ const loadSitemap = () =>
  * Dialog over the sitemap, and the drawer's menu Button below the sidebar
  * threshold) and the Sidebar Navigation, which fills the column and the
  * drawer from the same items. The current page is the page's path without
- * its locale (`usePagePath`), so the server HTML already marks it. The site
- * name and the locale switcher are messages: a client component's.
+ * its locale (`usePagePath`), so the server HTML already marks it. Every
+ * word is a message: a client component's.
  *
  * `CodeProviderLazy` gives the code blocks the docs engine's client side,
- * and `ToastProvider` the toast bar their copy actions confirm in.
+ * and `DocsWords` their words and the toast bar their copy actions confirm in.
  *
  * A client layout, because the header and the sidebar take functions (the
  * link renderer, the sitemap loader, the router) that a server layout
@@ -69,35 +70,56 @@ export default function Layout({ children }: Readonly<{ children: React.ReactNod
   const currentPath = usePagePath()
   const router = useRouter()
   const toHref = useHref()
+  // The words that go into attributes, as strings.
+  const home = useText(Locale.Home)
+  const menu = useText(Locale.Menu)
+  const utility = useText(Locale.Utility)
+  const search = useText(Locale.Search)
+  const documentation = useText(Locale.Documentation)
+  const keyLabels = { control: useText(Locale.KeyControl), escape: useText(Locale.KeyEscape) }
   return (
-    <ToastProvider>
+    <DocsWords>
       <CodeProviderLazy>
         <DocsLayout
+          skipLabel={<Locale.SkipLink />}
           header={
             <NavigationBar
               wide
+              skipLabel={<Locale.SkipLink />}
               logo={<Locale.SiteName />}
-              logoLabel="FairGarden Localization home"
+              logoLabel={home}
               renderLink={renderLink}
               currentPath={currentPath}
               search={
                 <SearchDialog
+                  label={search}
                   sitemap={loadSitemap}
                   onNavigate={(href) => router.push(toHref(href))}
+                  closeLabel={<Locale.SearchClose />}
+                  emptyText={(query) => <Locale.SearchEmpty query={query} />}
+                  statusText={(count, elapsed) => (
+                    <Locale.SearchStatus count={count} elapsed={elapsed} />
+                  )}
                   keyboardShortcut
+                  keyLabels={keyLabels}
                 />
               }
-              utility={<NavigationBarUtility locale={<LocaleSwitcher />} />}
-              drawer={<DocsLayoutDrawer />}
+              utility={<NavigationBarUtility label={utility} locale={<LocaleSwitcher />} />}
+              drawer={<DocsLayoutDrawer label={menu} closeLabel={<Locale.Close />} />}
             />
           }
           sidebar={
-            <SidebarNav items={sidebarItems} currentPath={currentPath} renderLink={renderLink} />
+            <SidebarNav
+              label={documentation}
+              items={sidebarItems}
+              currentPath={currentPath}
+              renderLink={renderLink}
+            />
           }
         >
           {children}
         </DocsLayout>
       </CodeProviderLazy>
-    </ToastProvider>
+    </DocsWords>
   )
 }

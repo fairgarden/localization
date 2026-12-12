@@ -1,8 +1,9 @@
 # In a monolith
 
 An app that uses this library can be mounted in a
-[`@fairgarden/monolith`](https://github.com/fairgarden/monolith) with nothing
-more to set up.
+[`@fairgarden/monolith`](https://github.com/fairgarden/monolith). One thing to
+check: an app published to npm lists its `localization.ts` in `files` in its
+`package.json`, beside `app`, since its sections import it.
 
 ## What comes along
 
@@ -16,7 +17,9 @@ more to set up.
   its own `app/`, as they are when it runs alone: the committed files are the
   same either way.
 - The app's [`localization.ts`](/overview/configuration), which each section
-  imports from its own app.
+  imports from its own app: by the app's package name, where its `tsconfig.json`
+  maps that name to its root as a mountable app's does,
+  `"@acme/billing/*": ["./*"]`, so it resolves wherever `app/` is mounted.
 
 ## The locale on the server
 

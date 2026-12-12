@@ -76,6 +76,41 @@ test('a section’s index passes it the app’s localization.ts', async () => {
   assert.match(index, /createLocale\(\{ 'en-US': enUS, fr \}, \{ \.\.\.config, source: 'en-US', section: '\[locale\]\/billing', name: 'LocaleBilling' \}\)/)
 })
 
+test('imports localization.ts by the app’s own name where its tsconfig maps it, so a mounted copy of app/ finds it', async () => {
+  const app = makeApp('named')
+  writeFileSync(`${app}localization.ts`, 'export default {}\n')
+  writeFileSync(`${app}package.json`, '{ "name": "@acme/app" }\n')
+  const index = () => readFileSync(`${app}app/[locale]/billing/_locales/index.ts`, 'utf8')
+  const generate = async () => {
+    delete process.env.FAIRGARDEN_LOCALIZATION_GENERATED
+    await withLocalization({}, { app: `${app}app` })('phase-production-build', context)
+  }
+  // A name alone resolves nowhere.
+  writeFileSync(`${app}tsconfig.json`, '{ "compilerOptions": { "paths": { "@/*": ["./*"] } } }\n')
+  await generate()
+  assert.match(index(), /^import config from '\.\.\/\.\.\/\.\.\/\.\.\/localization'$/m)
+  writeFileSync(
+    `${app}tsconfig.json`,
+    '{\n  // Its own name.\n  "compilerOptions": { "paths": { "@acme/app/*": [\n    "./*",\n  ] } },\n}\n'
+  )
+  await generate()
+  assert.match(index(), /^import config from '@acme\/app\/localization'$/m)
+  // A mapping that isn't there, or isn't to the root, would resolve nowhere.
+  for (const compilerOptions of [
+    '{ /* "@acme/app/*": ["./*"] */ "paths": { "@/*": ["./*"] } }',
+    '{\n  "paths": {\n    // "@acme/app/*": ["./*"],\n    "@/*": ["./*"]\n  }\n}',
+    '{ "baseUrl": "src", "paths": { "@acme/app/*": ["./*"] } }',
+    '{ "paths": { "@acme/app/*": ["./lib/*"] } }',
+  ]) {
+    writeFileSync(`${app}tsconfig.json`, `{ "compilerOptions": ${compilerOptions} }\n`)
+    await generate()
+    assert.match(index(), /^import config from '\.\.\/\.\.\/\.\.\/\.\.\/localization'$/m, compilerOptions)
+  }
+  writeFileSync(`${app}tsconfig.json`, '{ "compilerOptions": { "baseUrl": "src", "paths": { "@acme/app/*": ["../*"] } } }\n')
+  await generate()
+  assert.match(index(), /^import config from '@acme\/app\/localization'$/m)
+})
+
 /** Wait for a file, as a watcher writes it. */
 const appears = async (file) => {
   for (let tries = 0; tries < 50 && !existsSync(file); tries++) await new Promise((done) => setTimeout(done, 100))
