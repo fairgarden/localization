@@ -32,7 +32,7 @@ export const generateStaticParams = indicators.generateStaticParams
 export default indicators.layout(({ children, locale, prefs, flags }) => {
   const offer = prefs.chosen === undefined && flags.lang !== undefined && flags.lang !== locale ? flags.lang : undefined
   return (
-    <LocaleProvider.Html locale={locale}>
+    <LocaleProvider.Html locale={locale} data-scroll-behavior="smooth">
       <body>
         <ClientProvider locale={locale}>
           {offer && <LanguageBanner suggested={offer} />}
