@@ -1,5 +1,7 @@
 # Changelog
 
+## 0.1.0-alpha.2
+
 ## 0.1.0-alpha.1
 
 - `useIsolating: 'rtl'` puts Fluent's isolation marks in right-to-left locales alone, so an app that adds Arabic keeps its English sentences free of them ([#3](https://github.com/fairgarden/localization/pull/3))
