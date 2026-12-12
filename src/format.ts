@@ -17,8 +17,8 @@ import type { CompiledLocale, CompiledMessage } from './types.ts'
 export type Args = Record<string, unknown>
 
 export interface FormatOptions {
-  /** Fluent's bidi isolation marks around placeables. Default: true. */
-  useIsolating?: boolean
+  /** Fluent's bidi isolation marks around placeables, or `'rtl'` for them in right-to-left locales alone. Default: true. */
+  useIsolating?: boolean | 'rtl'
   /** The time zone a date without one formats in. Default: the runtime's. */
   timeZone?: string
 }
@@ -52,6 +52,17 @@ const lazyEntry = (id: string, message: CompiledMessage): Message => {
   }
 }
 
+/**
+ * Locales `Intl` has no data for, and whose it has that they go by: CLDR's
+ * own parents. Asked for one it lacks, `Intl` formats in the runtime's
+ * locale, which is the server's on the server and the reader's in the
+ * browser: the two would disagree, and neither is the page's.
+ */
+const FORMATTED_AS: Record<string, string> = { ht: 'fr-HT' }
+
+/** The locale a tag's numbers, dates and plurals format in. */
+const formattingLocale = (locale: string): string => FORMATTED_AS[locale.split('-')[0].toLowerCase()] ?? locale
+
 const bundles = new WeakMap<CompiledLocale, Map<string, FluentBundle>>()
 const zones = new WeakMap<FluentBundle, string>()
 
@@ -59,14 +70,15 @@ const zones = new WeakMap<FluentBundle, string>()
 export function getBundle(
   locale: string,
   compiled: CompiledLocale,
-  { useIsolating = true, timeZone }: FormatOptions = {}
+  { useIsolating: isolating = true, timeZone }: FormatOptions = {}
 ): FluentBundle {
+  const useIsolating = isolating === 'rtl' ? direction(locale) === 'rtl' : isolating
   let byOptions = bundles.get(compiled)
   if (!byOptions) bundles.set(compiled, (byOptions = new Map()))
   const key = `${locale}|${useIsolating}|${timeZone ?? ''}`
   let bundle = byOptions.get(key)
   if (!bundle) {
-    bundle = new FluentBundle(locale, {
+    bundle = new FluentBundle(formattingLocale(locale), {
       useIsolating,
       functions: {
         // A translation's DATETIME($timestamp) has no zone of its own to keep.

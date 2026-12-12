@@ -254,6 +254,33 @@ test('the loader emits the compiled locale as JSON, and keeps its types up to da
   assert.match(readFileSync(`${resourcePath}.d.ts`, 'utf8'), /FundsDue: Message</)
 })
 
+test('the loader writes the types the CLI does, whichever locale it compiles', async () => {
+  const app = makeApp('loader-order')
+  // A variable two translations use and the source does not: the types name both.
+  const agreed = 'signed-in = { $gender ->\n    [female] a\n   *[other] b\n}\n'
+  appendFileSync(`${app}${billing}/en-US.ftl`, 'signed-in = Signed in\n')
+  appendFileSync(`${app}${billing}/fr.ftl`, agreed)
+  writeFileSync(`${app}${billing}/es.ftl`, agreed)
+  assert.equal(fg(app, 'types').status, 0)
+  const types = `${app}${billing}/en-US.ftl.d.ts`
+  const written = readFileSync(types, 'utf8')
+  assert.match(written, /es and fr/)
+  for (const tag of ['en-US', 'es', 'fr']) {
+    const resourcePath = `${app}${billing}/${tag}.ftl`
+    await new Promise((resolve, reject) =>
+      loader.call(
+        {
+          resourcePath,
+          getOptions: () => ({ source: 'en-US', types: true }),
+          async: () => (error, result) => (error ? reject(error) : resolve(result)),
+        },
+        readFileSync(resourcePath, 'utf8')
+      )
+    )
+    assert.equal(readFileSync(types, 'utf8'), written, `after compiling ${tag}`)
+  }
+})
+
 test('lint keeps a message with what a translation references, though its source does not', () => {
   const app = makeApp('translation-references')
   // French says "welcome" with "hello"; English with neither.

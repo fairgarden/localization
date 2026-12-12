@@ -12,7 +12,7 @@ export interface SectionMessages {
   locale: string
   messages: CompiledLocale
   /** The section's own option, whichever provider is above its messages. */
-  useIsolating?: boolean
+  useIsolating?: boolean | 'rtl'
 }
 
 export interface LocaleContextValue {
