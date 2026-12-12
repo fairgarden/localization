@@ -127,3 +127,16 @@ test('in development, says each problem once', (t) => {
   assert.equal(warn.mock.callCount(), 1)
   assert.match(warn.mock.calls[0].arguments[0], /en-US "hello": Unknown variable: \$name/)
 })
+
+test('isolates placeables in right-to-left locales alone, when asked', () => {
+  const of = (locale) => formatMessage(getBundle(locale, english, { useIsolating: 'rtl' }), 'hello', { name: 'Dana' }).text
+  assert.equal(of('en-US'), 'Hello, Dana!')
+  assert.equal(of('ar'), 'Hello, ⁨Dana⁩!')
+  assert.equal(of('ur'), 'Hello, ⁨Dana⁩!')
+})
+
+test('formats a locale Intl has no data for as its parent, not as the runtime', () => {
+  const { compiled } = compileLocale('joined = { DATETIME($on, dateStyle: "long") }', 'ht.ftl')
+  const bundle = getBundle('ht', compiled, { useIsolating: false, timeZone: 'UTC' })
+  assert.equal(formatMessage(bundle, 'joined', { on: new Date('2026-12-11') }).text, '11 décembre 2026')
+})

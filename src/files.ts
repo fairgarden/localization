@@ -44,10 +44,17 @@ export const sectionTypes = (dir: string, locales: Map<string, EntryInfo[]>, sou
  * has the one it is compiling. A file that fails to compile is left out.
  */
 export const compileSection = (dir: string, given = new Map<string, CompiledFile>()): Map<string, CompiledFile> => {
-  const locales = new Map(given)
+  // In the files' order, the one given in its place: the types say which
+  // locales use a variable, and would otherwise change with whichever file
+  // compiled last.
+  const locales = new Map<string, CompiledFile>()
   for (const name of readdirSync(dir).filter((n) => n.endsWith('.ftl')).sort()) {
     const tag = name.slice(0, -'.ftl'.length)
-    if (locales.has(tag)) continue
+    const compiled = given.get(tag)
+    if (compiled) {
+      locales.set(tag, compiled)
+      continue
+    }
     try {
       locales.set(tag, compileLocale(readFileSync(path.join(dir, name), 'utf8'), path.join(dir, name)))
     } catch (error) {

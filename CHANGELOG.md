@@ -2,6 +2,10 @@
 
 ## 0.1.0-alpha.1
 
+- `useIsolating: 'rtl'` puts Fluent's isolation marks in right-to-left locales alone, so an app that adds Arabic keeps its English sentences free of them
+- `next dev` writes a section's types in the same order as `fg-locale types`, so `--check` no longer finds them out of date after whichever translation compiled last
+- Haitian Creole formats its numbers, dates and plurals as Haitian French. `Intl` has no data for `ht`, and went by the runtime's own locale, so the server and the browser could disagree
+
 ## 0.1.0-alpha.0
 
 - A section's index imports the app's `localization.ts` by the app's own package name where its `tsconfig.json` maps it, so an app mounted in a monolith from a copy of its `app/` still finds it ([#1](https://github.com/fairgarden/localization/pull/1))

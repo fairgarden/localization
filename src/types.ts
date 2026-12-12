@@ -163,9 +163,12 @@ export interface LocalizationConfig {
   /**
    * Fluent's bidi isolation marks around placeables (U+2068, U+2069), which
    * keep a right-to-left name from scrambling a left-to-right sentence.
+   * `'rtl'` puts them in right-to-left locales alone, whose sentences hold
+   * emails, names and numbers that run the other way: the marks are
+   * invisible, and go along when someone copies text out of a sentence.
    * Default: true.
    */
-  useIsolating?: boolean
+  useIsolating?: boolean | 'rtl'
 }
 
 export interface LocaleOptions<Tag extends string> extends LocalizationConfig {
