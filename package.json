@@ -1,6 +1,6 @@
 {
   "name": "@fairgarden/localization",
-  "version": "0.1.0-alpha.0",
+  "version": "0.1.0-alpha.1",
   "description": "Fluent translations for React: compiled at build time, typed from the source locale, formatted on the server",
   "license": "MIT",
   "repository": {
