@@ -6,9 +6,9 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "dev": "next dev -p 3034",
+    "dev": "next dev -p 3038",
     "build": "next build",
-    "start": "next start -p 3034",
+    "start": "next start -p 3038",
     "lint": "eslint",
     "validate": "docs validate --command 'pnpm validate'",
     "locales": "fg-locale types",
