@@ -114,7 +114,7 @@ root param.
 
 - `src/`: the library; `pnpm test` builds it and runs the tests against `dist/`.
 - `docs/`: the documentation site, which runs the library in English and
-  French (`pnpm dev` there, port 3034; `pnpm test:e2e` for its Playwright
+  French (`pnpm dev` there, port 3038; `pnpm test:e2e` for its Playwright
   tests).
 - `bench/`: the measurements behind compiling at build time
   ([results](bench/Readme.md)).

@@ -1,7 +1,7 @@
 import { defineConfig } from '@playwright/test'
 
 // A port of its own, so the tests always get their own production server:
-// never the dev server on the start script's port (3034), nor any other
+// never the dev server on the start script's port (3038), nor any other
 // running here.
 const PORT = 3134
 
