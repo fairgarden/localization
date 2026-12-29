@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { compileLocale } from '../dist/index.js'
 import { direction, formatIn, formatMessage, getBundle } from '../dist/format.js'
+import { formattingLocale } from '../dist/locale.js'
 
 const compile = (file) =>
   compileLocale(readFileSync(new URL(`fixtures/${file}`, import.meta.url), 'utf8')).compiled
@@ -139,4 +140,30 @@ test('formats a locale Intl has no data for as its parent, not as the runtime', 
   const { compiled } = compileLocale('joined = { DATETIME($on, dateStyle: "long") }', 'ht.ftl')
   const bundle = getBundle('ht', compiled, { useIsolating: false, timeZone: 'UTC' })
   assert.equal(formatMessage(bundle, 'joined', { on: new Date('2026-12-11') }).text, '11 décembre 2026')
+})
+
+test('writes Arabic with no country of its own in the digits every engine then writes', () => {
+  const { compiled } = compileLocale('count = { $count } في { DATETIME($on, dateStyle: "long") }', 'ar.ftl')
+  const of = (locale) => formatMessage(getBundle(locale, compiled, { useIsolating: false, timeZone: 'UTC' }), 'count', { count: 1234, on: new Date('2026-12-11') }).text
+  assert.equal(of('ar'), '1,234 في 11 ديسمبر 2026')
+  assert.equal(of('ar-US'), '1,234 في 11 ديسمبر 2026')
+  assert.equal(of('ar-EG'), '١٬٢٣٤ في ١١ ديسمبر ٢٠٢٦')
+  for (const [locale, formatted] of [
+    ['ar', 'ar-u-nu-latn'],
+    ['ar-US', 'ar-US-u-nu-latn'],
+    ['ar-u-nu-latn', 'ar-u-nu-latn'],
+    ['ar-u-nu-arab', 'ar-u-nu-arab'],
+    ['ar-EG', 'ar-EG'],
+    ['ht', 'fr-HT'],
+    ['bn', 'bn'],
+    ['en-US', 'en-US'],
+    // Not for `Intl` to read, and no reason to lose the words.
+    ['es_MX', 'es_MX'],
+  ]) {
+    assert.equal(formattingLocale(locale), formatted)
+  }
+})
+
+test('a locale Intl cannot read still has its words', () => {
+  assert.equal(formatMessage(getBundle('es_MX', english, { useIsolating: false }), 'hello', { name: 'Dana' }).text, 'Hello, Dana!')
 })
