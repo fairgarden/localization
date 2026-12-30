@@ -1,5 +1,7 @@
 # Changelog
 
+## 0.1.0-alpha.4
+
 ## 0.1.0-alpha.3
 
 - Arabic with no country, or with one that has no Arabic of its own (`ar`, `ar-US`), writes 12 in every browser. Safari wrote ١٢ where the server wrote 12, so React drew the page again. `ar-EG` and `ar-u-nu-arab` still write ١٢ ([#9](https://github.com/fairgarden/localization/pull/9))
