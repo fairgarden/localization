@@ -20,6 +20,7 @@ import type {
   TextOptions,
 } from './types.ts'
 
+export { formattingLocale } from './formatting-locale.ts'
 export type * from './types.ts'
 
 /** The page's request, as the app's `localization.ts` reads it. */

@@ -39,6 +39,24 @@ The types take a number or such an object wherever a message formats a
 number. Being a plain object, it crosses from a server component to the
 client as it is.
 
+## Digits, and `Intl` in your own code
+
+A locale has its own digits: 12 is ১২ in Bengali. In Arabic it depends on the
+country, and the browsers don't agree on `ar` by itself, so a message in `ar`
+or `ar-US` always writes 12. One in `ar-EG`, or in `ar-u-nu-arab`, writes ١٢.
+
+Where your own code calls `Intl`, give it the locale the messages format in,
+or a page may say 12 in one place and ١٢ in another:
+
+```ts
+import { formattingLocale } from '@fairgarden/localization/locale'
+
+new Intl.NumberFormat(formattingLocale(locale)).format(12)
+```
+
+It also has a locale for a language `Intl` has no data for, such as Haitian
+Creole.
+
 ## Time zones
 
 A date is formatted in a time zone, and its day is the day there: the same

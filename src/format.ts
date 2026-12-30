@@ -7,6 +7,7 @@ import {
   type FluentVariable,
   type Message,
 } from '@fluent/bundle'
+import { formattingLocale } from './formatting-locale.ts'
 import type { CompiledLocale, CompiledMessage } from './types.ts'
 
 /**
@@ -51,17 +52,6 @@ const lazyEntry = (id: string, message: CompiledMessage): Message => {
     },
   }
 }
-
-/**
- * Locales `Intl` has no data for, and whose it has that they go by: CLDR's
- * own parents. Asked for one it lacks, `Intl` formats in the runtime's
- * locale, which is the server's on the server and the reader's in the
- * browser: the two would disagree, and neither is the page's.
- */
-const FORMATTED_AS: Record<string, string> = { ht: 'fr-HT' }
-
-/** The locale a tag's numbers, dates and plurals format in. */
-const formattingLocale = (locale: string): string => FORMATTED_AS[locale.split('-')[0].toLowerCase()] ?? locale
 
 const bundles = new WeakMap<CompiledLocale, Map<string, FluentBundle>>()
 const zones = new WeakMap<FluentBundle, string>()

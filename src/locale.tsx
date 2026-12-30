@@ -21,6 +21,7 @@ import type {
   TextOptions,
 } from './types.ts'
 
+export { formattingLocale } from './formatting-locale.ts'
 export type * from './types.ts'
 
 type Formatter = (locale: string, args: Args | undefined, timeZone?: string) => string
